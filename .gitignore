@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+dist/
+build/
+*.egg-info/
+AUDIT.md
+audit.json
+GRAPH.md
+graph.json
+!template/**

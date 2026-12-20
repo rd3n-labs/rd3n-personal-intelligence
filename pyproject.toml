@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rd3n-personal-intelligence"
+version = "0.1.0"
+description = "Personal Intelligence Spec + `mind` CLI: an open, local-first standard for the memory you share with AI."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT (code) · CC-BY-4.0 (spec)" }
+authors = [{ name = "RD3N" }]
+keywords = ["second-brain", "ai-memory", "obsidian", "agents", "llm", "local-first", "personal-knowledge-management"]
+classifiers = ["Programming Language :: Python :: 3", "Topic :: Text Processing :: Markup :: Markdown"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pyyaml", "jsonschema"]
+
+[project.scripts]
+mind = "mind.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mind"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"template" = "mind/template"

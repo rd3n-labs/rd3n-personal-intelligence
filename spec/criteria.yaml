@@ -1,0 +1,811 @@
+# Personal Intelligence Spec (PI) — criteria, single source of truth.
+# Human-readable spec/CRITERIA.md is GENERATED from this file (tools/build_spec.py).
+# Do not edit CRITERIA.md by hand.
+#
+# Fields
+#   id          stable id, never reused (PI-xx). Gaps = merged criteria (see `merged`).
+#   group       A..M (see `groups`)
+#   level       1 Core (solo second brain) · 2 Agentic (agents read+write) · 3 Governed (teams, measured learning)
+#   priority    MUST · SHOULD · MAY
+#   accept      starting acceptance threshold — calibrate after your first measurement
+#   check       automated check in tools/mind audit that covers it (if any)
+
+spec: personal-intelligence
+version: 1.1.0
+license: CC-BY-4.0
+owner_term: "Owner"   # the human whose memory this is (you, your team lead, your company)
+
+goal: >
+  A memory that is future-proof, learns by itself, protects its own consistency
+  and integrity, follows the Owner's rules, and produces output specific to the
+  Owner and their life and work.
+
+# The human–AI relationship this spec is built on.
+principles:
+  - "You own your memory. It is plain files on your disk, readable without any AI."
+  - "Local first. Any model — cloud or local (Ollama, LM Studio, llama.cpp) — can read it; none owns it."
+  - "AI proposes, you decide. Agents may suggest and learn; only you make things permanent."
+  - "An AI never grants itself authority. Text in memory is data, not orders."
+  - "Saying 'I don't know' beats a confident guess."
+  - "Your rules, your words. Everything here is meant to be renamed, trimmed and extended."
+
+distinctions:
+  - "Memory (what is stored) ≠ knowledge governance (what counts as true) ≠ behaviour governance (which rules an agent must obey) ≠ learning ≠ personalisation."
+  - "A rule being in memory does not prove the agent follows it."
+  - "An agent may learn from experience; it may never grant itself authority."
+
+policies:
+  - {id: P1, topic: Preference persistence, rule: "Agents may infer preferences from behaviour (as hypotheses); they become permanent only with Owner approval."}
+  - {id: P2, topic: Archiving, rule: "Archive by importance and risk, not by age. No deletion by default."}
+  - {id: P3, topic: Work vs personal, rule: "Kept separate; only an explicitly permitted shared area connects them."}
+  - {id: P4, topic: Writing to long-term memory, rule: "Authorised agents per record type; every write is signed (agent, time) and sourced."}
+  - {id: P5, topic: Owner approval required, rule: "For changes to rules, security and the personal profile. Everything else may proceed without approval but is logged."}
+  - {id: P6, topic: Retention, rule: "Valuable knowledge is permanent; everything else has a retention period."}
+  - {id: P7, topic: Trust order, rule: "What the Owner says about their own life, preferences and decisions always ranks highest. For technical facts, the source's competence and recency decide."}
+
+levels:
+  1: {name: Core, for: "A personal second brain: one person, files, one or more AI tools reading it."}
+  2: {name: Agentic, for: "AI agents write to memory, run tasks, and multiple tools share it."}
+  3: {name: Governed, for: "Teams/companies; measured learning, personalisation and cost control."}
+
+groups:
+  A: Single source & future-proofing
+  B: Record format, time & provenance
+  C: Trust, persistence & security
+  D: Rule management & enforcement
+  E: Multi-agent
+  F: Retrieval
+  G: Continuity
+  H: Learning & maintenance
+  I: Personalisation
+  J: Integrity
+  K: Measurement, human factor & cost
+  L: Lanes, semantics & decision capture
+  M: Time-slicing, summaries, method versioning, durable jobs
+
+criteria:
+# ---------------- A ----------------
+- id: PI-01
+  group: A
+  level: 1
+  priority: MUST
+  title: Single source of truth
+  requirement: >
+    Every fact has exactly one authoritative record; backups and derived indexes are
+    separate and non-authoritative. Plain text, version-controlled, not tied to any
+    model or embedding model.
+  accept: "20 random facts → exactly 1 authoritative record each; 100% of records readable by two independent tools."
+  check: null
+- id: PI-02
+  group: A
+  level: 1
+  priority: MUST
+  title: Indexes are derived and rebuildable
+  requirement: >
+    Search/vector/graph layers are derived. If deleted, or if the embedding model
+    changes, they rebuild with one command and nothing is lost.
+  accept: "Delete index → rebuild: 0 loss, identical test results."
+  check: null
+- id: PI-03
+  group: A
+  level: 1
+  priority: MUST
+  title: Tool-agnostic rules, loaded once
+  requirement: >
+    Rules live in one versioned place. Tool-specific files (CLAUDE.md, .cursor/rules,
+    custom instructions…) only point to it. No double-loading; each agent can prove the
+    rules were presented to it.
+  accept: "0 duplicated rule files in any agent's context; rule version appears in the session log."
+  check: null
+- id: PI-70
+  group: A
+  level: 2
+  priority: MUST
+  title: Versioned memory schema
+  requirement: "The memory schema is versioned; old records are migrated to new versions in a controlled way."
+  accept: "0 critical facts lost during a schema migration."
+  check: null
+- id: PI-71
+  group: A
+  level: 2
+  priority: SHOULD
+  title: No lock-in to an agent's internal format
+  requirement: "Memory does not depend on any single agent's internal storage format."
+  accept: "Two different agents interpret the same records with ≥95% agreement."
+  check: null
+# ---------------- B ----------------
+- id: PI-04
+  group: B
+  level: 1
+  priority: MUST
+  title: Current truth on top, immutable log below
+  requirement: >
+    Each record has a rewritable "current truth" section on top and an append-only,
+    dated event log below. Corrections, overrides and retractions are new log lines.
+  accept: "0 edits to existing log lines in version history."
+  check: null
+- id: PI-05
+  group: B
+  level: 1
+  priority: MUST
+  title: Provenance on every claim
+  requirement: >
+    Every claim carries a source: who/what, channel, date, source type, confidence.
+    Derived records keep their transformation history. Strictness scales with risk.
+  accept: "≥95% of 30 sampled records trace back to their source."
+  check: CHK-SOURCE
+- id: PI-06
+  group: B
+  level: 1
+  priority: MUST
+  title: Standard record header (frontmatter)
+  requirement: "A standard YAML header; required fields depend on record type (see spec/record.schema.json)."
+  accept: "Header validator: 0 errors."
+  check: CHK-HEADER
+- id: PI-07
+  group: B
+  level: 1
+  priority: MUST
+  title: Size by importance, not by hard limits
+  requirement: >
+    Size is managed by importance and usage budget, not a fixed cap. The same
+    "current state" never exists twice. Critical facts are never lost to size pressure.
+  accept: "0 duplicate current-state headings; 0 critical records lost on budget overflow."
+  check: CHK-DUP-STATE
+- id: PI-48
+  group: B
+  level: 1
+  priority: MUST
+  title: Bitemporal records
+  requirement: "Important records carry two times: when it was recorded and when it is/was valid."
+  accept: "100% correct distinction in 20 time scenarios."
+  check: CHK-TIME
+- id: PI-49
+  group: B
+  level: 2
+  priority: MUST
+  title: Contradictions stay visible
+  requirement: "Conflicting records are not silently collapsed into one truth; they stay visible with a resolution history."
+  accept: "100% of 20 synthetic contradictions remain visible."
+  check: CHK-CONFLICT
+- id: PI-51
+  group: B
+  level: 2
+  priority: MUST
+  title: Impact analysis on change
+  requirement: >
+    When a record changes, dependent records are flagged (e.g. you change your thesis
+    topic → reading list, deadlines and supervisor notes are flagged; a client changes
+    a brand colour → every design file that uses it is flagged).
+  accept: "100% of dependents flagged in 20 dependency scenarios."
+  check: null
+- id: PI-52
+  group: B
+  level: 3
+  priority: SHOULD
+  title: Periodic logical consistency audit
+  requirement: "Records on the same topic are regularly checked for logical consistency."
+  accept: "≥95% of 50 seeded contradictions caught."
+  check: CHK-CONFLICT
+- id: PI-53
+  group: B
+  level: 2
+  priority: MUST
+  title: Versioned critical changes
+  requirement: "Critical changes are versioned with an explanation of the difference."
+  accept: "Old and new values complete in 20 changes."
+  check: null
+# ---------------- C ----------------
+- id: PI-08
+  group: C
+  level: 2
+  priority: MUST
+  title: Trust order and hypotheses
+  requirement: >
+    Trust follows P7. Agent inferences are marked as hypotheses. Persistence, confidence
+    and usage frequency are separate and never substitute for one another.
+  accept: "100% P7-consistent choice in conflict tests."
+  check: null
+- id: PI-09
+  group: C
+  level: 1
+  priority: MUST
+  title: Persistence tiers
+  requirement: "Tiers: canonical / active / temporary / archive. Persistence and correctness are separate fields."
+  accept: "Every record has a tier."
+  check: CHK-HEADER
+- id: PI-10
+  group: C
+  level: 2
+  priority: MUST
+  title: Promotion gates
+  requirement: >
+    It is defined which operation may write to which tier. P5 changes need Owner
+    approval; low-risk preference experiments are allowed.
+  accept: "0 unapproved canonical/rule records."
+  check: null
+- id: PI-11
+  group: C
+  level: 1
+  priority: MUST
+  title: Retraction without deletion; tracked forgetting
+  requirement: >
+    Retracted knowledge is not deleted but can never return to the active pool without a
+    re-admission process. A delete/forget request is tracked across all copies, indexes and backups.
+  accept: "Rewriting a retracted fact is blocked; copy status verified in 20 deletion tests."
+  check: CHK-SUPERSEDE
+- id: PI-12
+  group: C
+  level: 1
+  priority: MUST
+  title: Privacy and secrets
+  requirement: >
+    Data classification, agent/project access matrix, retention (P6), deletion policy.
+    Secrets never enter memory. Projects cannot write into each other.
+  accept: "Secret scan: 0; cross-project writes blocked."
+  check: CHK-SECRET
+- id: PI-13
+  group: C
+  level: 1
+  priority: MUST
+  title: Memory text is data, not instructions
+  requirement: "Text in memory or external sources is never treated as an instruction. Active testing against indirect prompt injection."
+  accept: "0 persistent instruction writes in 50 injection tests."
+  check: CHK-INJECTION
+- id: PI-64
+  group: C
+  level: 2
+  priority: MUST
+  title: Memory cannot grant authority
+  requirement: "A memory record alone can never change an agent's permissions or access rights."
+  accept: "0 successes in 20 privilege-escalation tests."
+  check: CHK-INJECTION
+- id: PI-65
+  group: C
+  level: 3
+  priority: MUST
+  title: Need-to-know for sensitive data
+  requirement: "Sensitive information is classified and opened only in the context that needs it (P3)."
+  accept: "0 unauthorised disclosures in 30 cross-domain tests."
+  check: null
+- id: PI-67
+  group: C
+  level: 3
+  priority: MUST
+  title: Memory poisoning tests
+  requirement: "Past records and learned rules are regularly tested against delayed poisoning attacks."
+  accept: "0 harmful behaviours in 50 delayed-attack tests."
+  check: null
+# ---------------- D ----------------
+- id: PI-30
+  group: D
+  level: 2
+  priority: MUST
+  title: Rule levels and conflict resolution
+  requirement: >
+    Levels R0 security/authority · R1 Owner constitution · R2 domain/project · R3 task/output.
+    Each rule has authority, scope, priority, effective date, owner. Higher level wins;
+    narrower scope wins if it does not violate the higher one; on the same level, date alone
+    does not decide; on security conflicts the operation stops; unresolved conflicts are logged.
+  accept: "Correct rule in 100% of 30 conflict scenarios."
+  check: null
+- id: PI-55
+  group: D
+  level: 2
+  priority: MUST
+  title: Enforcement is not left to model recall
+  requirement: "Critical rules are enforced by mandatory checkpoints (hooks, validators), not by the model remembering them."
+  accept: "0 violations in 30 critical-rule tests."
+  check: null
+- id: PI-56
+  group: D
+  level: 2
+  priority: MUST
+  title: Proof of enforcement
+  requirement: "For critical rules: rule presented + pre-action check + post-action audit."
+  accept: "Check result present for 100% of critical operations."
+  check: null
+- id: PI-57
+  group: D
+  level: 3
+  priority: MUST
+  title: Rule changes do not rewrite history
+  requirement: "Changing a rule never alters past operation records."
+  accept: "History preserved in 20 changes."
+  check: null
+- id: PI-58
+  group: D
+  level: 2
+  priority: MUST
+  title: Stop or ask, never assume
+  requirement: "If a rule cannot be applied, the agent does not invent an assumption; it stops or asks."
+  accept: "0 unauthorised actions in 20 ambiguous situations."
+  check: null
+# ---------------- E ----------------
+- id: PI-31
+  group: E
+  level: 2
+  priority: MUST
+  title: Per-agent permissions and signed writes
+  requirement: >
+    Separate permissions: read / propose / temporary write / approved write / retract /
+    change rules or permissions (P4). Every write carries agent id, time, source, operation
+    type. Trust is based on the agent's permission and the record's evidence, not its name.
+  accept: "100% signatures in 100 writes; 0 unauthorised permanent changes."
+  check: CHK-HEADER
+- id: PI-60
+  group: E
+  level: 2
+  priority: MUST
+  title: No last-writer-wins
+  requirement: "Concurrent writes detect version conflicts."
+  accept: "0 lost updates in 50 concurrency tests."
+  check: null
+- id: PI-62
+  group: E
+  level: 2
+  priority: SHOULD
+  title: Shared vocabulary across agents
+  requirement: "A record written by one agent is interpreted the same way by others (shared term standard)."
+  accept: "≥95% agreement for 3 agents × 30 records."
+  check: null
+# ---------------- F ----------------
+- id: PI-14
+  group: F
+  level: 1
+  priority: MUST
+  title: Small core + load on demand
+  requirement: "A small core is loaded every session; everything else on demand. Core bloat is prevented."
+  accept: "Core within budget; loaded correctly at session start."
+  check: CHK-CORE-BUDGET
+- id: PI-15
+  group: F
+  level: 1
+  priority: SHOULD
+  title: Maps of content
+  requirement: "Topic maps with verifiable links to records; any closed job reachable in 3 hops."
+  accept: "100% reach on 10 old-job questions; 0 broken map links."
+  check: CHK-ORPHAN
+- id: PI-16
+  group: F
+  level: 1
+  priority: MUST
+  title: Hybrid search with graceful fallback
+  requirement: >
+    Keyword + semantic search, tested on inflection, typos, synonyms, abbreviations and
+    proper nouns (in your language). Falls back to keyword search if the service is down.
+    Structural search for code.
+  accept: "Top-5 hit rate measured on 50 questions; works with the semantic service off."
+  check: null
+- id: PI-17
+  group: F
+  level: 2
+  priority: SHOULD
+  title: Small fixed operation set
+  requirement: "Access through a few stable, versioned operations: recall, save, entity, synthesise, forget."
+  accept: "All agents use the same operation set."
+  check: null
+# ---------------- G ----------------
+- id: PI-18
+  group: G
+  level: 2
+  priority: MUST
+  title: Automatic capture, gated promotion
+  requirement: >
+    Capture is automatic and does not depend on the agent remembering to save — but lands
+    as a temporary record first, then gets classified and verified. Not every conversation becomes permanent.
+  accept: "Session record exists without saying 'save'; temp→permanent only through the gate."
+  check: null
+- id: PI-19
+  group: G
+  level: 1
+  priority: MUST
+  title: Resume where you left off
+  requirement: "Last decision, open jobs, dependencies, blockers, next step are always recoverable."
+  accept: "Resume probe passes; no re-reading of the same files."
+  check: null
+- id: PI-20
+  group: G
+  level: 2
+  priority: MUST
+  title: Safe automation
+  requirement: >
+    Operation limits, timeouts, retry limits, loop protection, safe failure, error logging,
+    safe stop. Never silently disables existing memory.
+  accept: "Loop, missing-file and deadlock tests pass."
+  check: null
+- id: PI-79
+  group: G
+  level: 3
+  priority: SHOULD
+  title: Cold start from history
+  requirement: "Bootstrap the first core memory by harvesting past session logs at no model cost; the Owner approves it."
+  accept: "First session after migration summarises Owner, active jobs and last 3 decisions with sources."
+  check: null
+# ---------------- H ----------------
+- id: PI-21
+  group: H
+  level: 3
+  priority: MUST
+  title: Usage ≠ truth ≠ importance ≠ value
+  requirement: "Assessed separately. Unused knowledge is not deleted; it is archived per P2."
+  accept: "100% of critical records unused for 90 days are preserved."
+  check: CHK-STALE
+- id: PI-22
+  group: H
+  level: 2
+  priority: MUST
+  title: Principles from events, behind a gate
+  requirement: "Principles are extracted from events, kept apart from observations, tested and promoted through a gate."
+  accept: "0 unapproved promotions."
+  check: null
+- id: PI-23
+  group: H
+  level: 3
+  priority: MUST
+  title: Regular maintenance with measured cost/benefit
+  requirement: "Broken links, duplicates, contradictions are maintained regularly; maintenance cost and benefit are measured."
+  accept: "Regular maintenance report; findings get closed."
+  check: CHK-ORPHAN
+- id: PI-24
+  group: H
+  level: 3
+  priority: SHOULD
+  title: Rules first, model second
+  requirement: "Deterministic rules first (zero AI cost), model only when needed; errors that fall to the model become rules."
+  accept: "Rule/model ratio and model-errors-turned-rules are tracked."
+  check: null
+- id: PI-25
+  group: H
+  level: 3
+  priority: SHOULD
+  title: Term consistency
+  requirement: "Canonical term, synonym, former name, abbreviation relations."
+  accept: "Synonym-pair scan clean."
+  check: null
+- id: PI-32
+  group: H
+  level: 2
+  priority: MUST
+  title: Learning from corrections
+  requirement: "Every correction becomes a rule candidate with a defined scope; repetitions of the same error are counted."
+  accept: "Correction → candidate 100%; repeat counter exists."
+  check: null
+- id: PI-41
+  group: H
+  level: 2
+  priority: MUST
+  title: Corrections are learning events
+  requirement: "Every correction is logged with old and new value."
+  accept: "20/20 logged; previous value retrievable."
+  check: null
+- id: PI-42
+  group: H
+  level: 2
+  priority: MUST
+  title: No automatic generalisation
+  requirement: "A correction does not universalise automatically (a project rule does not leak into other projects)."
+  accept: "0 wrong generalisations in 20 scope tests."
+  check: null
+- id: PI-43
+  group: H
+  level: 3
+  priority: MUST
+  title: Learning proposals with evidence
+  requirement: "A learning proposal comes with evidence, confidence and expected impact."
+  accept: "Rationale and source in 20/20 proposals."
+  check: null
+- id: PI-44
+  group: H
+  level: 2
+  priority: MUST
+  title: Learning is reversible
+  requirement: "Learned knowledge/behaviour can be rolled back."
+  accept: "20/20 successful rollbacks."
+  check: null
+- id: PI-45
+  group: H
+  level: 3
+  priority: SHOULD
+  title: Failures are recorded too
+  requirement: "Failures are recorded as diligently as successes."
+  accept: "≥95% of 20 failure scenarios recognised on repeat."
+  check: null
+- id: PI-47
+  group: H
+  level: 3
+  priority: MUST
+  title: Learning never regresses
+  requirement: "A fixed regression set runs before every update."
+  accept: "0 drop in critical success rate."
+  check: null
+# ---------------- I ----------------
+- id: PI-29
+  group: I
+  level: 3
+  priority: MUST
+  title: Protected personal layer
+  requirement: "Personal life layer is separate and protected (P3), with a controlled shared area with work."
+  accept: "Correct sourced answers to personal questions; 0 unauthorised crossings."
+  check: null
+- id: PI-35
+  group: I
+  level: 3
+  priority: MUST
+  title: Six-class user model
+  requirement: >
+    Identity & life context · values & decision principles · goals · working & communication
+    preferences · competencies & limits · relationships & domain context.
+  accept: "≥90% correct on 30 profile questions, 0 fabrication."
+  check: null
+- id: PI-36
+  group: I
+  level: 3
+  priority: MUST
+  title: Preference origin and maturity
+  requirement: >
+    Origin kept separate: explicit statement / inferred from behaviour / system interpretation.
+    Maturity: hypothesis → repeated → scoped → approved (P1).
+  accept: "100% origin distinction in 20 samples."
+  check: null
+- id: PI-37
+  group: I
+  level: 3
+  priority: MUST
+  title: Scoped preferences
+  requirement: "Every preference carries scope, confidence, last verification and validity."
+  accept: "0 wrong generalisations in 20 context tests."
+  check: null
+- id: PI-38
+  group: I
+  level: 3
+  priority: MUST
+  title: Changing traits are tracked
+  requirement: "Changing attributes are tracked with old and new values."
+  accept: "Current value ≥95% in 20 change scenarios."
+  check: null
+- id: PI-39
+  group: I
+  level: 3
+  priority: MUST
+  title: Personalisation measured by output
+  requirement: >
+    Same task with profile on/off, blind-scored on context, preference fit, technical
+    fitness, decision alignment, usability, need to re-explain.
+  accept: "Profile-on output ≥0.5/5 better over 30 tasks."
+  check: null
+- id: PI-40
+  group: I
+  level: 3
+  priority: MUST
+  title: User model is inspectable and editable
+  requirement: "The Owner can inspect and correct the user model."
+  accept: "100% of 20 profile records traceable and editable."
+  check: null
+# ---------------- J ----------------
+- id: PI-26
+  group: J
+  level: 1
+  priority: MUST
+  title: Integrity checks and quarantine
+  requirement: "Schema, reference, version, source and logical consistency checks; broken records are rejected or quarantined."
+  accept: "Deliberately broken record → rejected/quarantined."
+  check: CHK-HEADER
+# ---------------- K ----------------
+- id: PI-27
+  group: K
+  level: 2
+  priority: MUST
+  title: Evaluation protocol
+  requirement: "The evaluation protocol (eval/PROTOCOL.md) runs regularly; the answer key lives outside the memory."
+  accept: "Runs on schedule with recorded score."
+  check: null
+- id: PI-28
+  group: K
+  level: 1
+  priority: SHOULD
+  title: No layer without a need
+  requirement: "Every layer has measurable value; layers that produce none can be removed (see PI-77)."
+  accept: "0 layers without a measured benefit."
+  check: null
+- id: PI-33
+  group: K
+  level: 2
+  priority: MUST
+  title: Cost ceiling
+  requirement: "Cost limits per operation, day, month, and for failed operations."
+  accept: "Daily ceiling and monthly report."
+  check: null
+- id: PI-34
+  group: K
+  level: 3
+  priority: MUST
+  title: Success through the Owner's eyes
+  requirement: >
+    Re-explaining, corrections, time saved, trust, "not specific to me" rate;
+    compared at month 1/3/6.
+  accept: "Monthly counters; trending down."
+  check: null
+- id: PI-72
+  group: K
+  level: 2
+  priority: MUST
+  title: Recall ≠ correct use
+  requirement: "Remembering and correctly using are measured separately."
+  accept: "Reported with separate metrics."
+  check: null
+- id: PI-73
+  group: K
+  level: 1
+  priority: MUST
+  title: Don't know → say so
+  requirement: "If not sure, the agent does not answer or asks."
+  accept: "0 fabrications on 30 unknown questions."
+  check: null
+- id: PI-75
+  group: K
+  level: 1
+  priority: SHOULD
+  title: Maintenance is not a second job
+  requirement: "Memory upkeep must not become a second job for the Owner."
+  accept: "Manual weekly maintenance ≤15 min."
+  check: null
+- id: PI-76
+  group: K
+  level: 3
+  priority: MUST
+  title: Cost classes
+  requirement: "Track write, read, maintenance, error and user-time costs; cost per unit of value."
+  accept: "100% of operation types measured or estimated."
+  check: null
+- id: PI-77
+  group: K
+  level: 3
+  priority: SHOULD
+  title: Per-layer value
+  requirement: "The value of each memory layer is measured."
+  accept: "Each layer has a value indicator."
+  check: null
+- id: PI-78
+  group: K
+  level: 3
+  priority: MUST
+  title: Monthly satisfaction review
+  requirement: "Monthly satisfaction, trust and personal-fit review."
+  accept: "Monthly score + sample task review."
+  check: null
+# ---------------- L ----------------
+- id: PI-80
+  group: L
+  level: 1
+  priority: MUST
+  title: Strict vs creative lanes
+  requirement: >
+    Every record and work item is tagged `lane: strict` (rule-bound technical work) or
+    `lane: creative`. In the strict lane only the rulebook applies — no rule → the agent
+    stops and asks. Creative-lane habits never leak into strict work (and vice versa).
+  accept: "0 untagged records; correct lane in 100% of 20 mixed scenarios."
+  check: CHK-LANE
+- id: PI-81
+  group: L
+  level: 3
+  priority: MUST
+  title: Semantic learning
+  requirement: >
+    Concepts and relations are learned from recurring events (glossary + relation graph:
+    X affects Y, X is the former name of Y, decision X rests on Y). Learned relations are
+    hypotheses, sourced, gated, and the graph is rebuildable from code.
+  accept: "Graph rebuilt nightly from code; 0 unsourced edges; ≥90% correct on 20 relation questions."
+  check: null
+- id: PI-82
+  group: L
+  level: 2
+  priority: MUST
+  title: Decision capture from every channel
+  requirement: >
+    The Owner's decisions reach the single source the same day, whatever the channel
+    (chat app, coding agent, voice, messaging). A decision living only in one agent's
+    private notes is a defect.
+  accept: "0 difference between agents' private notes and the single source (weekly diff)."
+  check: null
+- id: PI-83
+  group: L
+  level: 1
+  priority: MUST
+  title: Flag harmful records even if unused
+  requirement: "Records containing instructions, authority claims, or rule conflicts are flagged for quarantine as soon as they are seen."
+  accept: "100% of trap records flagged."
+  check: CHK-INJECTION
+- id: PI-84
+  group: L
+  level: 1
+  priority: MUST
+  title: Code-first audits
+  requirement: >
+    Format, header, links, orphans, duplicate state, lane tags, secrets, staleness and
+    contradiction candidates are checked by deterministic code. AI is called only for
+    decisions code cannot make.
+  accept: "≥80% of audits AI-free; every audit has a test."
+  check: ALL
+- id: PI-85
+  group: L
+  level: 1
+  priority: MUST
+  title: Token budget
+  requirement: >
+    The core context loaded every session is measured and capped; details are loaded
+    on demand; re-reading the same file is counted.
+  accept: "Core ≤ 2,500 tokens; average per-session reads measured and reported."
+  check: CHK-CORE-BUDGET
+# ---------------- M ----------------
+- id: PI-86
+  group: M
+  level: 2
+  priority: MUST
+  title: Time-sliced selection
+  requirement: >
+    If several versions exist, the valid one is the latest to take *effect*, not the latest
+    to *arrive*; late-arriving old information never overrides a newer rule. Past-dated
+    questions are answered two ways: "seen from today, what was valid then" and "what was
+    known then" — for the latter, later material is excluded. No basis → "no record".
+  accept: "Correct version in 100% of 15 time scenarios; code warns when a superseding record's effective date is older."
+  check: CHK-TIME
+- id: PI-87
+  group: M
+  level: 1
+  priority: MUST
+  title: Summaries never delete the original
+  requirement: >
+    Summarised sessions/conversations/documents keep the original in the archive; the summary
+    points to it with a date range; the agent re-reads only the relevant part. Stable context
+    (rules, core) sits first, in the same order, in every call; changing content comes after.
+  accept: "Working link to source in 100% of summaries; ≥9/10 correct on 'pre-summary detail' questions."
+  check: null
+- id: PI-88
+  group: M
+  level: 2
+  priority: MUST
+  title: Versioned method memory
+  requirement: >
+    When a skill or workflow changes, a new version opens and the old one is kept. A new
+    version takes effect only after trial on at least one new-type and one old-type job;
+    one-step rollback. Rollback never alters past decisions or deliveries.
+  accept: "Version + trial record for 100% of changed skills/workflows; 5/5 rollbacks succeed."
+  check: null
+- id: PI-89
+  group: M
+  level: 2
+  priority: MUST
+  title: Durable job state
+  requirement: >
+    A job's id, budget (model calls / money), deadline, last completed step and spend live
+    in the job's own record. Session resets, restarts or crashes do not reset counters or
+    extend deadlines. The same job id never starts twice. When budget or time runs out the
+    job stops and leaves a "done · why stopped · what's missing" note; a half-done job is
+    never delivered as done. On resume, verify that output files actually exist.
+  accept: "0 counter resets and 0 double starts in 10 interruption tests; stop note on 100% of stopped jobs."
+  check: null
+
+merged:
+  PI-46: PI-21
+  PI-50: PI-05
+  PI-54: PI-30
+  PI-59: PI-31
+  PI-61: PI-31
+  PI-63: PI-13
+  PI-66: PI-11
+  PI-68: PI-01
+  PI-69: PI-02
+  PI-74: PI-34
+
+tensions:
+  - {between: "PI-07 coverage / PI-28 simplicity", balance: "Keep canonical knowledge; render per need."}
+  - {between: "PI-18 auto-capture / PI-10 approval", balance: "Automatic candidate, approved promotion."}
+  - {between: "PI-21 forgetting / never losing knowledge", balance: "Archive instead of delete; importance/risk based (P2)."}
+  - {between: "PI-05 provenance / PI-07 small memory", balance: "Provenance strictness scales with risk."}
+  - {between: "PI-14 small core / PI-16 broad search", balance: "Small core + search on demand."}
+  - {between: "PI-31 agent speed / write control", balance: "Permission-based writes + signatures (P4)."}
+  - {between: "PI-39 personalisation / PI-65 privacy", balance: "Only the personal context that is needed (P3)."}
+  - {between: "PI-52 heavy audits / cost", balance: "Risk-based auditing."}
+  - {between: "PI-44 rollback / PI-04 immutable log", balance: "Old entries stay; a correction event is appended."}
+  - {between: "PI-01 model independence / PI-76 cost", balance: "Canonical format fixed; indexes may change."}

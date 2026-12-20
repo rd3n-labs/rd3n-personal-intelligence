@@ -1,0 +1,6 @@
+---
+description: Personal memory vault — load core, follow the one rulebook
+alwaysApply: true
+---
+Read `~/my-mind/CORE.md` first, then follow `~/my-mind/AGENTS.md` (the only rulebook).
+Write new knowledge as `status: candidate` records; never delete; run `mind audit ~/my-mind` after writing.

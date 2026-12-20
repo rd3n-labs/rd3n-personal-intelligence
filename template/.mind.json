@@ -1,0 +1,10 @@
+{
+  "_comment": "All keys optional. Rename, add, remove — make it yours. See docs/CUSTOMIZE.md.",
+  "owner": "Owner",
+  "core_file": "CORE.md",
+  "core_budget_tokens": 2500,
+  "stale_days": 60,
+  "conflict_keys": ["deadline", "budget", "price", "version", "due"],
+  "extra_values": {"type": []},
+  "injection_extra_patterns": []
+}
