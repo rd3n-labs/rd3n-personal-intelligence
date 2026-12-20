@@ -7,7 +7,7 @@ name = "rd3n-personal-intelligence"
 version = "0.1.0"
 description = "Personal Intelligence Spec + `mind` CLI: an open, local-first standard for the memory you share with AI."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT (code) · CC-BY-4.0 (spec)" }
 authors = [{ name = "RD3N" }]
 keywords = ["second-brain", "ai-memory", "obsidian", "agents", "llm", "local-first", "personal-knowledge-management"]
