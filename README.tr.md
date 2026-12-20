@@ -3,6 +3,8 @@
 **Tek hafıza. Bütün yapay zekâlar. Sahibi sensin.**
 Yapay zekâ ile paylaştığın hafıza için açık, yerel öncelikli bir standart ve onu hiçbir yapay zekâ çağırmadan denetleyen küçük bir araç. [RD3N](https://github.com/rd3n-labs) tarafından.
 
+![Tek hafıza. Bütün yapay zekâlar. Sahibi sen.](docs/assets/linkedin-tr.png)
+
 [English](README.md) · [Kriterler](spec/CRITERIA.md) · [Neden](docs/WHY.md) · [Kendine uyarla](docs/CUSTOMIZE.md)
 
 ---

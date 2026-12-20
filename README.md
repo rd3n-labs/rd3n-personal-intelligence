@@ -3,6 +3,8 @@
 **One memory. Every AI. Owned by you.**
 An open, local-first standard for the memory you share with AI — plus a tiny tool that checks it without calling any AI. By [RD3N](https://github.com/rd3n-labs).
 
+![One memory. Every AI. Owned by you.](docs/assets/linkedin-en.png)
+
 [Türkçe](README.tr.md) · [The spec](spec/CRITERIA.md) · [Why](docs/WHY.md) · [Make it yours](docs/CUSTOMIZE.md)
 
 ---
